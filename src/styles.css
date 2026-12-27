@@ -419,6 +419,85 @@ h3 {
   opacity: 0.5;
 }
 
+.accent-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.accent-row button {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  background: var(--lift);
+}
+
+.accent-row button[aria-pressed="true"] {
+  color: var(--navy);
+  background: var(--ice);
+}
+
+.accent-row i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.template-option:first-child {
+  grid-column: 1 / -1;
+}
+
+.editor label small {
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+.shot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shot-row img {
+  width: 74px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.editor .shot-upload {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px dashed var(--glass-line);
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.shot-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.shot-upload:focus-within {
+  outline: 3px solid var(--sky);
+}
+
 .template-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -609,6 +688,24 @@ label:not(.image-upload, .zoom-control) {
 
 .portfolio-frame.mobile-frame {
   width: min(390px, 100%);
+}
+
+.portfolio-frame.wide-frame:not(.mobile-frame) {
+  width: min(100%, 1240px);
+}
+
+.showcase-host {
+  --corner: 22px;
+  display: block;
+  overflow: clip;
+  border-radius: var(--corner);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 40px 90px rgba(4, 9, 24, 0.45);
+}
+
+.mobile-frame .showcase-host {
+  --corner: 36px;
 }
 
 .portfolio-page {

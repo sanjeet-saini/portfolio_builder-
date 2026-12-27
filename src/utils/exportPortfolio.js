@@ -1,3 +1,6 @@
+import showcaseCss from "../templates/showcase.css?inline";
+import { activateShowcase, showcaseMarkup } from "../templates/showcase.js";
+
 function escapeHtml(value) {
   // Prevents exported HTML from breaking if the user types symbols like <, >, or quotes.
   return String(value)
@@ -85,8 +88,34 @@ function renderSection(id, portfolio) {
     </section>`;
 }
 
+// Creates the showcase page as one file, with its styles and motion inside.
+function buildShowcaseHtml(portfolio, theme, sectionOrder, accent) {
+  const name = escapeHtml(portfolio.name || "Portfolio");
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="${escapeHtml(portfolio.bio)}" />
+    <title>${name} Portfolio</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" />
+    <style>
+      body { margin: 0; }
+      .sc { min-height: 100vh; }
+      ${showcaseCss}
+    </style>
+  </head>
+  <body>
+    ${showcaseMarkup(portfolio, theme, accent, sectionOrder)}
+    <script>(${activateShowcase.toString()})(document, false);</script>
+  </body>
+</html>`;
+}
+
 // Creates a full HTML document that can be downloaded, printed, or saved as PDF.
-export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "developer") {
+export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "developer", accent = "cherry") {
+  if (template === "showcase") return buildShowcaseHtml(portfolio, theme, sectionOrder, accent);
+
   const themeClass = `theme-${theme}`;
   const templateClass = `template-${template}`;
   const title = escapeHtml(portfolio.name || "Portfolio");
@@ -142,8 +171,8 @@ export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "d
 }
 
 // Downloads the generated portfolio as a real .html file using Blob.
-export function exportPortfolioHtml(portfolio, theme, sectionOrder, template) {
-  const html = buildPortfolioHtml(portfolio, theme, sectionOrder, template);
+export function exportPortfolioHtml(portfolio, theme, sectionOrder, template, accent) {
+  const html = buildPortfolioHtml(portfolio, theme, sectionOrder, template, accent);
   const blob = new Blob([html], { type: "text/html" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -157,7 +186,9 @@ export function exportPortfolioHtml(portfolio, theme, sectionOrder, template) {
 
 // Opens a print window. The browser print dialog can print paper CV or save as PDF.
 export function printPortfolioCv(portfolio, theme, sectionOrder, template) {
-  const html = buildPortfolioHtml(portfolio, theme, sectionOrder, template);
+  // The showcase page is made for screens, so its CV prints in the plain light layout.
+  const isShowcase = template === "showcase";
+  const html = buildPortfolioHtml(portfolio, isShowcase ? "minimal" : theme, sectionOrder, isShowcase ? "developer" : template);
   const printWindow = window.open("", "_blank", "width=900,height=1100");
 
   if (!printWindow) {

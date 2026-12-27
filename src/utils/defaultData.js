@@ -16,6 +16,10 @@ export const themes = {
 
 // Template options. These change the portfolio layout/style without changing user data.
 export const portfolioTemplates = {
+  showcase: {
+    name: "Showcase",
+    description: "Full site with project screenshots",
+  },
   developer: {
     name: "Developer",
     description: "Code-first layout",
@@ -40,6 +44,11 @@ export const defaultSectionOrder = ["hero", "skills", "experience", "projects", 
 // Starter data shown when the app opens for the first time or after reset.
 export const defaultPortfolio = {
   name: "sanjeet siani",
+  headline: "Building *fast, accessible* interfaces for the web.",
+  role: "Frontend Developer, React Developer, UI Engineer",
+  location: "",
+  status: "Available for opportunities",
+  resume: "",
   bio: "Frontend developer crafting fast, accessible interfaces for SaaS products and creative teams.",
   education: "B.S. Computer Science, Riverside University",
   profileImage: "",
@@ -57,11 +66,17 @@ export const defaultPortfolio = {
       title: "Launch Metrics Dashboard",
       description: "A responsive analytics dashboard with reusable charts and clean data filtering.",
       link: "https://example.com",
+      code: "",
+      stack: "React, Chart.js",
+      image: "",
     },
     {
       title: "Portfolio Generator",
       description: "A no-code portfolio tool with theme switching, export, and live content preview.",
       link: "https://example.com",
+      code: "",
+      stack: "React, Vite",
+      image: "",
     },
   ],
   contact: {

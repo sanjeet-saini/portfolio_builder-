@@ -22,6 +22,7 @@ import {
   UserRound,
   Wrench,
 } from "lucide-react";
+import { accents } from "../templates/showcase.js";
 import { withTransition } from "../utils/transition.js";
 
 // Editor tabs shown in the left rail.
@@ -36,8 +37,11 @@ const tabs = [
 
 // Old saved data may not have newly added fields, so this safely fills missing values.
 function normalizePortfolio(savedPortfolio) {
+  // Text from the demo must not appear inside a portfolio that was saved before these fields existed.
+  const newFields = { headline: "", role: "", location: "", status: "", resume: "" };
   return {
     ...defaultPortfolio,
+    ...newFields,
     ...savedPortfolio,
     contact: {
       ...defaultPortfolio.contact,
@@ -61,8 +65,9 @@ function normalizeSectionOrder(savedOrder) {
 export default function App() {
   // Main app state. Each value starts from localStorage first, then falls back to demo data.
   const [portfolio, setPortfolio] = useState(() => normalizePortfolio(loadFromStorage("portfolioData", defaultPortfolio)));
-  const [theme, setTheme] = useState(() => loadFromStorage("portfolioTheme", "minimal"));
-  const [template, setTemplate] = useState(() => loadFromStorage("portfolioTemplate", "developer"));
+  const [theme, setTheme] = useState(() => loadFromStorage("portfolioTheme", "dark"));
+  const [template, setTemplate] = useState(() => loadFromStorage("portfolioTemplate", "showcase"));
+  const [accent, setAccent] = useState(() => loadFromStorage("portfolioAccent", "cherry"));
   const [sectionOrder, setSectionOrder] = useState(() =>
     normalizeSectionOrder(loadFromStorage("portfolioSectionOrder", defaultSectionOrder))
   );
@@ -76,6 +81,7 @@ export default function App() {
   useEffect(() => saveToStorage("portfolioData", portfolio), [portfolio]);
   useEffect(() => saveToStorage("portfolioTheme", theme), [theme]);
   useEffect(() => saveToStorage("portfolioTemplate", template), [template]);
+  useEffect(() => saveToStorage("portfolioAccent", accent), [accent]);
   useEffect(() => saveToStorage("portfolioSectionOrder", sectionOrder), [sectionOrder]);
   useEffect(() => saveToStorage("portfolioZoom", zoom), [zoom]);
   useEffect(() => saveToStorage("portfolioMobilePreview", isMobilePreview), [isMobilePreview]);
@@ -110,8 +116,9 @@ export default function App() {
   // Restores the sample portfolio without leaving the app in an empty/broken state.
   function resetDemo() {
     setPortfolio(defaultPortfolio);
-    setTheme("minimal");
-    setTemplate("developer");
+    setTheme("dark");
+    setTemplate("showcase");
+    setAccent("cherry");
     setSectionOrder(defaultSectionOrder);
     setZoom(90);
     setIsMobilePreview(false);
@@ -122,6 +129,7 @@ export default function App() {
     localStorage.removeItem("portfolioData");
     localStorage.removeItem("portfolioTheme");
     localStorage.removeItem("portfolioTemplate");
+    localStorage.removeItem("portfolioAccent");
     localStorage.removeItem("portfolioSectionOrder");
     localStorage.removeItem("portfolioZoom");
     localStorage.removeItem("portfolioMobilePreview");
@@ -190,7 +198,7 @@ export default function App() {
           >
             <FileDown size={18} />
           </button>
-          <button className="primary-button" onClick={() => exportPortfolioHtml(portfolio, theme, sectionOrder, template)}>
+          <button className="primary-button" onClick={() => exportPortfolioHtml(portfolio, theme, sectionOrder, template, accent)}>
             <Download size={18} />
             <span>
               Export<span className="wide-only"> HTML</span>
@@ -216,6 +224,22 @@ export default function App() {
                 <section className="form-card">
                   <h2>Choose a style</h2>
                   <ThemeSwitcher theme={theme} themes={themes} onThemeChange={changeTheme} />
+                  {template === "showcase" && (
+                    <div className="accent-row" role="group" aria-label="Accent color">
+                      {Object.entries(accents).map(([accentId, info]) => (
+                        <button
+                          key={accentId}
+                          aria-pressed={accent === accentId}
+                          onClick={(event) => {
+                            if (accent !== accentId) withTransition("theme", () => setAccent(accentId), event);
+                          }}
+                        >
+                          <i style={{ background: info.swatch }} />
+                          {info.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </section>
                 <section className="form-card">
                   <h2>Portfolio type</h2>
@@ -235,7 +259,7 @@ export default function App() {
                 </section>
               </div>
             ) : (
-              <Form tab={tab} portfolio={portfolio} onPortfolioChange={setPortfolio} />
+              <Form tab={tab} template={template} portfolio={portfolio} onPortfolioChange={setPortfolio} />
             )}
           </div>
 
@@ -261,6 +285,7 @@ export default function App() {
         <Preview
           portfolio={portfolio}
           theme={theme}
+          accent={accent}
           template={template}
           sectionOrder={sectionOrder}
           setSectionOrder={setSectionOrder}

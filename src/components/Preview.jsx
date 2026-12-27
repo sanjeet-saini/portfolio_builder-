@@ -1,5 +1,6 @@
 import { Briefcase, Github, Linkedin, Mail, Phone } from "lucide-react";
 import Section from "./Section.jsx";
+import ShowcasePreview from "./ShowcasePreview.jsx";
 import { withTransition } from "../utils/transition.js";
 
 const sectionTitles = {
@@ -10,7 +11,7 @@ const sectionTitles = {
   contact: "Contact",
 };
 
-export default function Preview({ portfolio, theme, template, sectionOrder, setSectionOrder, zoom, isMobilePreview }) {
+export default function Preview({ portfolio, theme, accent, template, sectionOrder, setSectionOrder, zoom, isMobilePreview }) {
   // Reorders preview sections when the user drags Hero/Skills/Experience/etc.
   function moveSection(fromIndex, toIndex) {
     if (fromIndex === toIndex) return;
@@ -19,6 +20,12 @@ export default function Preview({ portfolio, theme, template, sectionOrder, setS
     const [draggedSection] = nextOrder.splice(fromIndex, 1);
     nextOrder.splice(toIndex, 0, draggedSection);
     withTransition("order", () => setSectionOrder(nextOrder));
+  }
+
+  // The showcase template hides empty sections, so it moves past them by name instead of by index.
+  function moveShowcaseSection(sectionId, target) {
+    const from = sectionOrder.indexOf(sectionId);
+    moveSection(from, typeof target === "number" ? from + target : sectionOrder.indexOf(target));
   }
 
   // Decides which portfolio section UI to show based on the section id.
@@ -136,10 +143,19 @@ export default function Preview({ portfolio, theme, template, sectionOrder, setS
     <div className="preview-wrap">
       <div
         // The mobile-frame class makes the same portfolio appear inside a phone-sized preview.
-        className={`portfolio-frame ${isMobilePreview ? "mobile-frame" : ""}`}
+        className={`portfolio-frame ${isMobilePreview ? "mobile-frame" : ""} ${template === "showcase" ? "wide-frame" : ""}`}
         style={{ transform: `scale(${zoom / 100})` }}
       >
         {/* Theme and template are CSS classes, so changing them updates the design instantly. */}
+        {template === "showcase" ? (
+          <ShowcasePreview
+            portfolio={portfolio}
+            theme={theme}
+            accent={accent}
+            sectionOrder={sectionOrder}
+            onMove={moveShowcaseSection}
+          />
+        ) : (
         <div className={`portfolio-page theme-${theme} template-${template}`}>
           {sectionOrder.map((sectionId, index) => (
             <Section
@@ -156,6 +172,7 @@ export default function Preview({ portfolio, theme, template, sectionOrder, setS
             </Section>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

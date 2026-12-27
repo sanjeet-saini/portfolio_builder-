@@ -1,7 +1,13 @@
-import { Camera, Plus, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { readImage } from "../utils/readImage.js";
 
 // Shows the fields of the tab that is open in the editor rail.
-export default function Form({ tab, portfolio, onPortfolioChange }) {
+export default function Form({ tab, template, portfolio, onPortfolioChange }) {
+  const [imageError, setImageError] = useState("");
+  // These fields appear only on the showcase page.
+  const isShowcase = template === "showcase";
+
   // Updates any top-level portfolio field like name, bio, education, skills, etc.
   function updateField(field, value) {
     onPortfolioChange({ ...portfolio, [field]: value });
@@ -41,7 +47,7 @@ export default function Form({ tab, portfolio, onPortfolioChange }) {
   }
 
   function addProject() {
-    updateField("projects", [...portfolio.projects, { title: "", description: "", link: "" }]);
+    updateField("projects", [...portfolio.projects, { title: "", description: "", link: "", code: "", stack: "", image: "" }]);
   }
 
   function removeProject(index) {
@@ -82,14 +88,18 @@ export default function Form({ tab, portfolio, onPortfolioChange }) {
     );
   }
 
-  // FileReader converts the uploaded image into a data URL so it can be saved in localStorage.
-  function handleImageUpload(event) {
+  // Uploaded images are shrunk and stored as data URLs, so they stay in localStorage and in the exported file.
+  async function uploadImage(event, maxSize, save) {
     const file = event.target.files[0];
+    event.target.value = "";
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => updateField("profileImage", reader.result);
-    reader.readAsDataURL(file);
+    try {
+      save(await readImage(file, maxSize));
+      setImageError("");
+    } catch {
+      setImageError("This image could not be opened. Try a JPG, PNG or WebP file.");
+    }
   }
 
   return (
@@ -102,7 +112,7 @@ export default function Form({ tab, portfolio, onPortfolioChange }) {
           </div>
           <label className="image-upload" title="Upload profile image">
             <Camera size={18} />
-            <input type="file" aria-label="Upload profile image" accept="image/*" onChange={handleImageUpload} />
+            <input type="file" aria-label="Upload profile image" accept="image/*" onChange={(event) => uploadImage(event, 700, (image) => updateField("profileImage", image))} />
           </label>
         </div>
 
@@ -110,6 +120,20 @@ export default function Form({ tab, portfolio, onPortfolioChange }) {
           Name
           <input value={portfolio.name} onChange={(event) => updateField("name", event.target.value)} />
         </label>
+
+        {isShowcase && (
+          <>
+            <label>
+              Headline
+              <textarea rows="2" value={portfolio.headline} onChange={(event) => updateField("headline", event.target.value)} />
+              <small>Put *stars* around words to color them.</small>
+            </label>
+            <label>
+              Roles, separated by commas
+              <input value={portfolio.role} onChange={(event) => updateField("role", event.target.value)} placeholder="Frontend Developer" />
+            </label>
+          </>
+        )}
 
         <label>
           Bio
@@ -120,6 +144,24 @@ export default function Form({ tab, portfolio, onPortfolioChange }) {
           Education
           <input value={portfolio.education} onChange={(event) => updateField("education", event.target.value)} />
         </label>
+
+        {isShowcase && (
+          <>
+            <label>
+              Location
+              <input value={portfolio.location} onChange={(event) => updateField("location", event.target.value)} placeholder="City, State" />
+            </label>
+            <label>
+              Status
+              <input value={portfolio.status} onChange={(event) => updateField("status", event.target.value)} placeholder="Open for internships" />
+            </label>
+            <label>
+              Resume link
+              <input value={portfolio.resume} onChange={(event) => updateField("resume", event.target.value)} placeholder="https://" />
+            </label>
+          </>
+        )}
+        {imageError && <p className="form-error" role="alert">{imageError}</p>}
       </section>
       )}
 
@@ -247,6 +289,39 @@ export default function Form({ tab, portfolio, onPortfolioChange }) {
                 onChange={(event) => updateProject(index, "link", event.target.value)}
                 placeholder="https://example.com"
               />
+              {isShowcase && (
+                <>
+                  <input
+                    aria-label="Code link"
+                    value={project.code || ""}
+                    onChange={(event) => updateProject(index, "code", event.target.value)}
+                    placeholder="https://github.com/you/project"
+                  />
+                  <input
+                    aria-label="Tech used, separated by commas"
+                    value={project.stack || ""}
+                    onChange={(event) => updateProject(index, "stack", event.target.value)}
+                    placeholder="React, Vite, CSS"
+                  />
+                  <div className="shot-row">
+                    {project.image && <img src={project.image} alt="" />}
+                    <label className="shot-upload">
+                      <ImagePlus size={18} />
+                      {project.image ? "Change screenshot" : "Add screenshot"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => uploadImage(event, 1100, (image) => updateProject(index, "image", image))}
+                      />
+                    </label>
+                    {project.image && (
+                      <button className="ghost-icon" aria-label="Remove screenshot" onClick={() => updateProject(index, "image", "")}>
+                        <Trash2 size={16} />
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </article>
           ))}
         </div>
