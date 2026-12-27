@@ -5,7 +5,35 @@ import ThemeSwitcher from "../components/ThemeSwitcher.jsx";
 import { defaultPortfolio, defaultSectionOrder, portfolioTemplates, themes } from "../utils/defaultData.js";
 import { exportPortfolioHtml, printPortfolioCv } from "../utils/exportPortfolio.js";
 import { loadFromStorage, saveToStorage } from "../utils/storage.js";
-import { Download, FileDown, Printer, RotateCcw, Smartphone, Sparkles, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  Briefcase,
+  Contact,
+  Download,
+  Eye,
+  FileDown,
+  FolderKanban,
+  Lightbulb,
+  Monitor,
+  Palette,
+  PencilLine,
+  Printer,
+  RotateCcw,
+  Smartphone,
+  Sparkles,
+  UserRound,
+  Wrench,
+} from "lucide-react";
+import { withTransition } from "../utils/transition.js";
+
+// Editor tabs shown in the left rail.
+const tabs = [
+  { id: "style", label: "Style", icon: Palette },
+  { id: "profile", label: "Profile", icon: UserRound },
+  { id: "experience", label: "Work", icon: Briefcase },
+  { id: "skills", label: "Skills", icon: Wrench },
+  { id: "projects", label: "Projects", icon: FolderKanban },
+  { id: "contact", label: "Contact", icon: Contact },
+];
 
 // Old saved data may not have newly added fields, so this safely fills missing values.
 function normalizePortfolio(savedPortfolio) {
@@ -25,7 +53,8 @@ function normalizePortfolio(savedPortfolio) {
 // Keeps the saved drag order valid when a new section is added later.
 function normalizeSectionOrder(savedOrder) {
   const existingSections = Array.isArray(savedOrder) ? savedOrder : defaultSectionOrder;
-  const allowedSections = defaultSectionOrder.filter((sectionId) => existingSections.includes(sectionId));
+  // Follow the saved order here, otherwise a reload would undo the user's drag and drop.
+  const allowedSections = existingSections.filter((sectionId) => defaultSectionOrder.includes(sectionId));
   const missingSections = defaultSectionOrder.filter((sectionId) => !existingSections.includes(sectionId));
   return [...allowedSections, ...missingSections];
 }
@@ -40,6 +69,9 @@ export default function App() {
   );
   const [zoom, setZoom] = useState(() => loadFromStorage("portfolioZoom", 90));
   const [isMobilePreview, setIsMobilePreview] = useState(() => loadFromStorage("portfolioMobilePreview", false));
+  const [tab, setTab] = useState("style");
+  // Phones show either the editor or the preview.
+  const [mobileView, setMobileView] = useState("edit");
 
   // Auto-save every important change so refresh/reopen does not erase the builder data.
   useEffect(() => saveToStorage("portfolioData", portfolio), [portfolio]);
@@ -97,45 +129,53 @@ export default function App() {
     resetDemo();
   }
 
+  function changeTheme(nextTheme, event) {
+    if (nextTheme !== theme) withTransition("theme", () => setTheme(nextTheme), event);
+  }
+
+  const tabIndex = tabs.findIndex((item) => item.id === tab);
+
   return (
-    <main className="app-shell">
-      <section className="sidebar">
-        <div className="brand-block">
-          <div className="brand-mark">
-            <Sparkles size={24} />
-          </div>
-          <div>
-            <p className="eyebrow">AI + Drag & Drop</p>
-            <h1>Smart Portfolio Builder</h1>
-          </div>
+    <main className="app-shell" data-view={mobileView}>
+      <div className="backdrop" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+
+      <header className="topbar glass">
+        <div className="brand-mark">
+          <Sparkles size={20} />
         </div>
+        <h1>Smart Portfolio Builder</h1>
 
-        <ThemeSwitcher theme={theme} themes={themes} onThemeChange={setTheme} />
-
-        <div className="template-panel">
-          <div>
-            <p className="panel-label">Template</p>
-            <h2>Portfolio type</h2>
+        <div className="stage-tools">
+          <div className="segmented" style={{ "--index": isMobilePreview ? 1 : 0 }}>
+            <button aria-pressed={!isMobilePreview} onClick={() => setIsMobilePreview(false)}>
+              <Monitor size={17} />
+              Desktop
+            </button>
+            <button aria-pressed={isMobilePreview} onClick={() => setIsMobilePreview(true)}>
+              <Smartphone size={17} />
+              Mobile
+            </button>
           </div>
-          <div className="template-grid">
-            {Object.entries(portfolioTemplates).map(([templateId, templateInfo]) => (
-              <button
-                key={templateId}
-                className={`template-option ${template === templateId ? "active" : ""}`}
-                onClick={() => setTemplate(templateId)}
-                title={templateInfo.description}
-                aria-pressed={template === templateId}
-              >
-                <span>{templateInfo.name}</span>
-              </button>
-            ))}
-          </div>
+          <label className="zoom-control">
+            <input
+              type="range"
+              aria-label="Preview zoom"
+              min="70"
+              max="110"
+              value={zoom}
+              onChange={(event) => setZoom(Number(event.target.value))}
+            />
+            <span>{zoom}%</span>
+          </label>
         </div>
 
         <div className="action-row">
-          <button className="primary-button" onClick={() => exportPortfolioHtml(portfolio, theme, sectionOrder, template)}>
-            <Download size={18} />
-            Export HTML
+          <button className="icon-button" aria-label="Reset all data" title="Reset all data" onClick={clearAllData}>
+            <RotateCcw size={18} />
           </button>
           <button
             className="icon-button"
@@ -153,37 +193,74 @@ export default function App() {
           >
             <FileDown size={18} />
           </button>
-          <button className="icon-button" aria-label="Reset all data" title="Reset all data" onClick={clearAllData}>
-            <RotateCcw size={18} />
+          <button className="primary-button" onClick={() => exportPortfolioHtml(portfolio, theme, sectionOrder, template)}>
+            <Download size={18} />
+            <span>
+              Export<span className="wide-only"> HTML</span>
+            </span>
           </button>
         </div>
+      </header>
 
-        <button
-          className={`mobile-preview-toggle ${isMobilePreview ? "active" : ""}`}
-          onClick={() => setIsMobilePreview(!isMobilePreview)}
-          aria-pressed={isMobilePreview}
-        >
-          <Smartphone size={18} />
-          {isMobilePreview ? "Mobile preview on" : "Mobile preview"}
-        </button>
+      <aside className="editor glass">
+        <nav className="rail" aria-label="Editor sections" style={{ "--index": tabIndex }}>
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
+              <Icon size={20} />
+              {label}
+            </button>
+          ))}
+        </nav>
 
-        <div className="zoom-control" aria-label="Preview zoom">
-          <ZoomOut size={17} />
-          <input
-            type="range"
-            min="70"
-            max="110"
-            value={zoom}
-            onChange={(event) => setZoom(Number(event.target.value))}
-          />
-          <ZoomIn size={17} />
-          <span>{zoom}%</span>
+        <div className="editor-body">
+          <div className="editor-scroll" key={tab}>
+            {tab === "style" ? (
+              <div className="form-stack">
+                <section className="form-card">
+                  <h2>Choose a style</h2>
+                  <ThemeSwitcher theme={theme} themes={themes} onThemeChange={changeTheme} />
+                </section>
+                <section className="form-card">
+                  <h2>Portfolio type</h2>
+                  <div className="template-grid">
+                    {Object.entries(portfolioTemplates).map(([templateId, templateInfo]) => (
+                      <button
+                        key={templateId}
+                        className={`template-option ${template === templateId ? "active" : ""}`}
+                        onClick={() => setTemplate(templateId)}
+                        aria-pressed={template === templateId}
+                      >
+                        {templateInfo.name}
+                        <small>{templateInfo.description}</small>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            ) : (
+              <Form tab={tab} portfolio={portfolio} onPortfolioChange={setPortfolio} />
+            )}
+          </div>
+
+          <section className="suggestion-card" aria-live="polite">
+            <Lightbulb size={18} aria-hidden="true" />
+            <div>
+              <h2>Smart suggestions</h2>
+              {suggestions.length ? (
+                <ul>
+                  {suggestions.map((suggestion) => (
+                    <li key={suggestion}>{suggestion}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Your portfolio has the essentials covered.</p>
+              )}
+            </div>
+          </section>
         </div>
+      </aside>
 
-        <Form portfolio={portfolio} onPortfolioChange={setPortfolio} suggestions={suggestions} />
-      </section>
-
-      <section className="preview-pane">
+      <section className="stage" aria-label="Live preview">
         <Preview
           portfolio={portfolio}
           theme={theme}
@@ -194,6 +271,17 @@ export default function App() {
           isMobilePreview={isMobilePreview}
         />
       </section>
+
+      <div className="view-switch segmented glass" style={{ "--index": mobileView === "edit" ? 0 : 1 }}>
+        <button aria-pressed={mobileView === "edit"} onClick={() => setMobileView("edit")}>
+          <PencilLine size={17} />
+          Edit
+        </button>
+        <button aria-pressed={mobileView === "preview"} onClick={() => setMobileView("preview")}>
+          <Eye size={17} />
+          Preview
+        </button>
+      </div>
     </main>
   );
 }

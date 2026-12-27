@@ -1,5 +1,6 @@
 import { Briefcase, Github, Linkedin, Mail, Phone } from "lucide-react";
 import Section from "./Section.jsx";
+import { withTransition } from "../utils/transition.js";
 
 const sectionTitles = {
   hero: "Hero",
@@ -17,7 +18,7 @@ export default function Preview({ portfolio, theme, template, sectionOrder, setS
     const nextOrder = [...sectionOrder];
     const [draggedSection] = nextOrder.splice(fromIndex, 1);
     nextOrder.splice(toIndex, 0, draggedSection);
-    setSectionOrder(nextOrder);
+    withTransition("order", () => setSectionOrder(nextOrder));
   }
 
   // Decides which portfolio section UI to show based on the section id.
@@ -133,13 +134,6 @@ export default function Preview({ portfolio, theme, template, sectionOrder, setS
 
   return (
     <div className="preview-wrap">
-      <div className="preview-header">
-        <div>
-          <p className="eyebrow">Live Preview</p>
-          <h2>{isMobilePreview ? "Mobile preview" : "Drag sections to reorder"}</h2>
-        </div>
-      </div>
-
       <div
         // The mobile-frame class makes the same portfolio appear inside a phone-sized preview.
         className={`portfolio-frame ${isMobilePreview ? "mobile-frame" : ""}`}
@@ -155,6 +149,8 @@ export default function Preview({ portfolio, theme, template, sectionOrder, setS
               onDragStart={(event) => event.dataTransfer.setData("sectionIndex", index)}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => moveSection(Number(event.dataTransfer.getData("sectionIndex")), index)}
+              onMoveUp={index > 0 ? () => moveSection(index, index - 1) : undefined}
+              onMoveDown={index < sectionOrder.length - 1 ? () => moveSection(index, index + 1) : undefined}
             >
               {renderSection(sectionId)}
             </Section>

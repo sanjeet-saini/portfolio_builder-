@@ -99,12 +99,12 @@ export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "d
     <title>${title} Portfolio</title>
     <style>
       * { box-sizing: border-box; }
-      body { margin: 0; font-family: Inter, Arial, sans-serif; background: #ede6dc; color: #261729; }
-      main { width: min(980px, calc(100% - 32px)); margin: 32px auto; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(38, 23, 41, .16); }
+      body { margin: 0; font-family: Inter, Arial, sans-serif; background: #c7d6ce; color: #0e2421; }
+      main { width: min(980px, calc(100% - 32px)); margin: 32px auto; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(14, 36, 33, .22); }
       .page { padding: 38px; }
-      .theme-minimal { --line: rgba(38, 23, 41, .18); background: #ffffff; color: #261729; }
-      .theme-dark { --line: rgba(246, 241, 234, .24); background: #261729; color: #f6f1ea; }
-      .theme-colorful { --line: rgba(38, 23, 41, .38); background: #9ed670; color: #261729; }
+      .theme-minimal { --line: rgba(14, 36, 33, .18); --card: transparent; background: #ffffff; color: #0e2421; }
+      .theme-dark { --line: rgba(199, 214, 206, .26); --card: rgba(255, 255, 255, .07); background: radial-gradient(70% 460px at 100% 0, rgba(255, 90, 54, .5), transparent), radial-gradient(80% 700px at 0 60%, #1f5b50, transparent), #0e2421; color: #f1f5f2; }
+      .theme-colorful { --line: rgba(14, 36, 33, .24); --card: rgba(255, 255, 255, .38); background: radial-gradient(75% 520px at 100% 0, #ff8a6e, transparent), radial-gradient(80% 640px at 0 100%, #ff9a80, transparent), #c7d6ce; color: #0e2421; }
       .template-designer h1 { font-family: Georgia, serif; }
       .template-student .hero { min-height: 220px; }
       .template-freelancer article { border-style: dashed; }
@@ -121,7 +121,7 @@ export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "d
       .experience { display: grid; gap: 12px; }
       .experience article { display: grid; gap: 6px; }
       .experience span { opacity: .72; font-weight: 700; }
-      article { padding: 18px; border: 1px solid var(--line); border-radius: 14px; }
+      article { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
       a { color: inherit; font-weight: 700; }
       @media print {
         body { background: white; }

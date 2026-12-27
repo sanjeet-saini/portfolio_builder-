@@ -1,6 +1,7 @@
-import { Camera, Lightbulb, Plus, Trash2 } from "lucide-react";
+import { Camera, Plus, Trash2 } from "lucide-react";
 
-export default function Form({ portfolio, onPortfolioChange, suggestions }) {
+// Shows the fields of the tab that is open in the editor rail.
+export default function Form({ tab, portfolio, onPortfolioChange }) {
   // Updates any top-level portfolio field like name, bio, education, skills, etc.
   function updateField(field, value) {
     onPortfolioChange({ ...portfolio, [field]: value });
@@ -93,15 +94,15 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
 
   return (
     <div className="form-stack">
+      {tab === "profile" && (
       <section className="form-card">
         <div className="form-card-heading">
           <div>
-            <p className="panel-label">Profile</p>
             <h2>Your story</h2>
           </div>
           <label className="image-upload" title="Upload profile image">
             <Camera size={18} />
-            <input type="file" accept="image/*" onChange={handleImageUpload} />
+            <input type="file" aria-label="Upload profile image" accept="image/*" onChange={handleImageUpload} />
           </label>
         </div>
 
@@ -120,11 +121,13 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
           <input value={portfolio.education} onChange={(event) => updateField("education", event.target.value)} />
         </label>
       </section>
+      )}
 
+
+      {tab === "experience" && (
       <section className="form-card">
         <div className="form-card-heading">
           <div>
-            <p className="panel-label">Experience</p>
             <h2>Work history</h2>
           </div>
           <button className="icon-button" aria-label="Add experience" title="Add experience" onClick={addExperience}>
@@ -142,22 +145,26 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
                 </button>
               </div>
               <input
+                aria-label="Role"
                 value={item.role}
                 onChange={(event) => updateExperience(index, "role", event.target.value)}
                 placeholder="Frontend Developer"
               />
               <input
+                aria-label="Company"
                 value={item.company}
                 onChange={(event) => updateExperience(index, "company", event.target.value)}
                 placeholder="Company name"
               />
               <input
+                aria-label="Duration"
                 value={item.duration}
                 onChange={(event) => updateExperience(index, "duration", event.target.value)}
                 placeholder="2024 - Present"
               />
               <textarea
                 rows="3"
+                aria-label="Experience description"
                 value={item.description}
                 onChange={(event) => updateExperience(index, "description", event.target.value)}
                 placeholder="What did you do there?"
@@ -166,11 +173,13 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
           ))}
         </div>
       </section>
+      )}
 
+
+      {tab === "skills" && (
       <section className="form-card">
         <div className="form-card-heading">
           <div>
-            <p className="panel-label">Skills</p>
             <h2>What you do well</h2>
           </div>
           <button className="icon-button" aria-label="Add skill" title="Add skill" onClick={addSkill}>
@@ -181,7 +190,7 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
         <div className="mini-list">
           {portfolio.skills.map((skill, index) => (
             <div className="inline-editor" key={`skill-${index}`}>
-              <input value={skill} onChange={(event) => updateSkill(index, event.target.value)} placeholder="React" />
+              <input aria-label="Skill" value={skill} onChange={(event) => updateSkill(index, event.target.value)} placeholder="React" />
               <button className="ghost-icon" aria-label="Remove skill" onClick={() => removeSkill(index)}>
                 <Trash2 size={16} />
               </button>
@@ -189,11 +198,13 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
           ))}
         </div>
       </section>
+      )}
 
+
+      {tab === "projects" && (
       <section className="form-card">
         <div className="form-card-heading">
           <div>
-            <p className="panel-label">Projects</p>
             <h2>Proof of work</h2>
           </div>
           <button className="icon-button" aria-label="Add project" title="Add project" onClick={addProject}>
@@ -218,17 +229,20 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
                 </button>
               </div>
               <input
+                aria-label="Project title"
                 value={project.title}
                 onChange={(event) => updateProject(index, "title", event.target.value)}
                 placeholder="Project title"
               />
               <textarea
                 rows="3"
+                aria-label="Project description"
                 value={project.description}
                 onChange={(event) => updateProject(index, "description", event.target.value)}
                 placeholder="Short project description"
               />
               <input
+                aria-label="Project link"
                 value={project.link}
                 onChange={(event) => updateProject(index, "link", event.target.value)}
                 placeholder="https://example.com"
@@ -237,9 +251,11 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
           ))}
         </div>
       </section>
+      )}
 
+
+      {tab === "contact" && (
       <section className="form-card">
-        <p className="panel-label">Contact</p>
         <h2>Where people find you</h2>
         <label>
           Email
@@ -261,22 +277,7 @@ export default function Form({ portfolio, onPortfolioChange, suggestions }) {
           <input value={portfolio.contact.github} onChange={(event) => updateContact("github", event.target.value)} />
         </label>
       </section>
-
-      <section className="suggestion-card">
-        <div className="suggestion-title">
-          <Lightbulb size={18} />
-          <h2>Smart Suggestions</h2>
-        </div>
-        {suggestions.length ? (
-          <ul>
-            {suggestions.map((suggestion) => (
-              <li key={suggestion}>{suggestion}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>Your portfolio has the essentials covered.</p>
-        )}
-      </section>
+      )}
     </div>
   );
 }
