@@ -141,6 +141,8 @@ h3 {
   height: 100vh;
   height: 100dvh;
   padding: 14px;
+  /* Keeps the opening animation from flashing a page scrollbar. */
+  overflow: hidden;
 }
 
 .topbar {
