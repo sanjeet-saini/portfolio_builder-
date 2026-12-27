@@ -1089,6 +1089,12 @@ label:not(.image-upload, .zoom-control) {
     padding: 8px;
   }
 
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+
   .topbar h1 {
     font-size: 0.94rem;
   }
