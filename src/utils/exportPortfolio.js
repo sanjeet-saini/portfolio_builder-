@@ -99,12 +99,12 @@ export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "d
     <title>${title} Portfolio</title>
     <style>
       * { box-sizing: border-box; }
-      body { margin: 0; font-family: Inter, Arial, sans-serif; background: #c7d6ce; color: #0e2421; }
-      main { width: min(980px, calc(100% - 32px)); margin: 32px auto; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(14, 36, 33, .22); }
+      body { margin: 0; font-family: Inter, Arial, sans-serif; background: #d9eeff; color: #080f24; }
+      main { width: min(980px, calc(100% - 32px)); margin: 32px auto; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(8, 15, 36, .22); }
       .page { padding: 38px; }
-      .theme-minimal { --line: rgba(14, 36, 33, .18); --card: transparent; background: #ffffff; color: #0e2421; }
-      .theme-dark { --line: rgba(199, 214, 206, .26); --card: rgba(255, 255, 255, .07); background: radial-gradient(70% 460px at 100% 0, rgba(255, 90, 54, .5), transparent), radial-gradient(80% 700px at 0 60%, #1f5b50, transparent), #0e2421; color: #f1f5f2; }
-      .theme-colorful { --line: rgba(14, 36, 33, .24); --card: rgba(255, 255, 255, .38); background: radial-gradient(75% 520px at 100% 0, #ff8a6e, transparent), radial-gradient(80% 640px at 0 100%, #ff9a80, transparent), #c7d6ce; color: #0e2421; }
+      .theme-minimal { --line: rgba(8, 15, 36, .18); --card: transparent; background: #ffffff; color: #080f24; }
+      .theme-dark { --line: rgba(185, 222, 255, .26); --card: rgba(255, 255, 255, .07); background: radial-gradient(70% 460px at 100% 0, rgba(40, 121, 208, .73), transparent), radial-gradient(80% 700px at 0 60%, #164b9a, transparent), #080f24; color: #eaf5ff; }
+      .theme-colorful { --line: rgba(8, 15, 36, .24); --card: rgba(255, 255, 255, .38); background: radial-gradient(75% 520px at 100% 0, #72b9f5, transparent), radial-gradient(80% 640px at 0 100%, #8fc8f8, transparent), #d9eeff; color: #080f24; }
       .template-designer h1 { font-family: Georgia, serif; }
       .template-student .hero { min-height: 220px; }
       .template-freelancer article { border-style: dashed; }
