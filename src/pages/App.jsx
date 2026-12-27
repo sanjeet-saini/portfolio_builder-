@@ -19,7 +19,6 @@ import {
   Printer,
   RotateCcw,
   Smartphone,
-  Sparkles,
   UserRound,
   Wrench,
 } from "lucide-react";
@@ -144,9 +143,7 @@ export default function App() {
       </div>
 
       <header className="topbar glass">
-        <div className="brand-mark">
-          <Sparkles size={20} />
-        </div>
+        <img className="brand-mark" src="./logo.png" alt="" width="52" height="52" />
         <h1>Smart Portfolio Builder</h1>
 
         <div className="stage-tools">
