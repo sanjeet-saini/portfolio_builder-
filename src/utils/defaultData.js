@@ -43,7 +43,7 @@ export const defaultSectionOrder = ["hero", "skills", "experience", "projects", 
 
 // Starter data shown when the app opens for the first time or after reset.
 export const defaultPortfolio = {
-  name: "sanjeet siani",
+  name: "Sanjeet Saini",
   headline: "Building *fast, accessible* interfaces for the web.",
   role: "Frontend Developer, React Developer, UI Engineer",
   location: "",
@@ -82,7 +82,7 @@ export const defaultPortfolio = {
   contact: {
     email: "avery@example.com",
     phone: "+1 555 0148",
-    linkedin: "https://linkedin.com/in/avery",
-    github: "https://github.com/avery",
+    linkedin: "https://www.linkedin.com/in/sanjeet-saini-880b1827a",
+    github: "https://github.com/sanjeet-saini",
   },
 };
