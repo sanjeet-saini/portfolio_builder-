@@ -99,16 +99,16 @@ export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "d
     <title>${title} Portfolio</title>
     <style>
       * { box-sizing: border-box; }
-      body { margin: 0; font-family: Inter, Arial, sans-serif; background: #eef2f7; color: #182033; }
-      main { width: min(980px, calc(100% - 32px)); margin: 32px auto; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(16, 24, 40, .16); }
+      body { margin: 0; font-family: Inter, Arial, sans-serif; background: #ede6dc; color: #261729; }
+      main { width: min(980px, calc(100% - 32px)); margin: 32px auto; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(38, 23, 41, .16); }
       .page { padding: 38px; }
-      .theme-minimal { background: #ffffff; color: #172033; }
-      .theme-dark { background: #111827; color: #f8fafc; }
-      .theme-colorful { background: linear-gradient(135deg, #fff7ed, #eff6ff 45%, #ecfdf5); color: #1f2937; }
+      .theme-minimal { --line: rgba(38, 23, 41, .18); background: #ffffff; color: #261729; }
+      .theme-dark { --line: rgba(246, 241, 234, .24); background: #261729; color: #f6f1ea; }
+      .theme-colorful { --line: rgba(38, 23, 41, .38); background: #9ed670; color: #261729; }
       .template-designer h1 { font-family: Georgia, serif; }
       .template-student .hero { min-height: 220px; }
       .template-freelancer article { border-style: dashed; }
-      section { padding: 26px 0; border-top: 1px solid rgba(148, 163, 184, .28); }
+      section { padding: 26px 0; border-top: 1px solid var(--line); }
       section:first-child { border-top: 0; }
       .hero { min-height: 300px; display: grid; align-content: center; gap: 12px; }
       .hero img { width: 112px; height: 112px; object-fit: cover; border-radius: 999px; border: 4px solid currentColor; }
@@ -116,12 +116,12 @@ export function buildPortfolioHtml(portfolio, theme, sectionOrder, template = "d
       h2 { margin: 0 0 18px; font-size: 26px; }
       h3, p { margin-top: 0; }
       .skills, .contact { display: flex; flex-wrap: wrap; gap: 10px; }
-      .skills span, .contact a, .contact span { padding: 9px 13px; border: 1px solid rgba(148, 163, 184, .38); border-radius: 999px; color: inherit; text-decoration: none; }
+      .skills span, .contact a, .contact span { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none; }
       .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
       .experience { display: grid; gap: 12px; }
       .experience article { display: grid; gap: 6px; }
       .experience span { opacity: .72; font-weight: 700; }
-      article { padding: 18px; border: 1px solid rgba(148, 163, 184, .35); border-radius: 14px; background: rgba(255,255,255,.08); }
+      article { padding: 18px; border: 1px solid var(--line); border-radius: 14px; }
       a { color: inherit; font-weight: 700; }
       @media print {
         body { background: white; }
